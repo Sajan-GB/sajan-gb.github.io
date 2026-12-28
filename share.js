@@ -4,7 +4,8 @@
 (function () {
   // Folder name in this repo -> Android package name.
   var games = {
-    baseball: 'com.gamebee.baseball'
+    baseball: 'com.gamebee.baseball',
+    olympics: 'com.gamebee.worldsports'
   };
 
   var game = location.pathname.split('/')[1].toLowerCase();
