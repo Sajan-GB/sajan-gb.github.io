@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Link test</title>
+  <style>
+    body { font: 18px sans-serif; margin: 24px; }
+    a { display: block; margin: 16px 0; padding: 18px; border-radius: 10px; background: #0f2157; color: #fff; text-align: center; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <!-- Temporary: finds out which way opens the game from the browsers inside Messenger and Facebook. -->
+  <p id="info">Tap each button, then come back here.</p>
+  <a id="a">A. Open Game</a>
+  <a id="b">B. Open Game, without the Google Play address</a>
+  <a id="c">C. Open without a tap</a>
+  <a id="d">D. Pretend the game is missing</a>
+  <script>
+    var host = 'sajan-gb.github.io/olympics/challenge?s=12.5&n=Test';
+    var store = 'https://play.google.com/store/apps/details?id=com.gamebee.worldsports&referrer=' +
+      encodeURIComponent('utm_source=challenge&utm_medium=share&s=12.5&n=Test');
+
+    function intent(packageName, fallback) {
+      return 'intent://' + host + '#Intent;scheme=https;action=android.intent.action.VIEW' +
+        ';category=android.intent.category.BROWSABLE;package=' + packageName +
+        (fallback ? ';S.browser_fallback_url=' + encodeURIComponent(fallback) : '') + ';end';
+    }
+
+    var open = intent('com.gamebee.worldsports', store);
+    document.getElementById('a').href = open;
+    document.getElementById('b').href = intent('com.gamebee.worldsports', null);
+    document.getElementById('c').href = '?auto=1';
+    // No app has this name, so the browser should go to the Play Store address instead.
+    document.getElementById('d').href = intent('com.gamebee.notinstalled', store);
+
+    if (/[?&]auto=1/.test(location.search)) {
+      document.getElementById('info').textContent = 'C: tried to open the game without a tap.';
+      history.replaceState(null, '', location.pathname);
+      location.href = open;
+    }
+  </script>
+</body>
+</html>
