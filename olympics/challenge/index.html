@@ -4,10 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Take the challenge</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box; padding: 24px; font: 18px sans-serif; text-align: center; background: #0f2157; color: #fff; }
+    h1 { margin: 0 0 8px; font-size: 28px; overflow-wrap: anywhere; }
+    p { margin: 0 0 24px; }
+    .button { display: block; width: 100%; max-width: 340px; box-sizing: border-box; margin: 8px 0; padding: 18px; border-radius: 10px; font-weight: bold; text-decoration: none; background: #ffc928; color: #0f2157; }
+    .button[hidden] { display: none; }
+    .second { background: #fff; }
+  </style>
 </head>
 <body>
-  <!-- Same file for every game: share.js finds the game from the folder name. -->
-  <p><a id="store" href="https://play.google.com/store">Get the game to take the challenge</a></p>
-  <script src="/share.js"></script>
+  <!-- Opens the game from Messenger's and Facebook's browsers. Baseball still uses /share.js. -->
+  <h1 id="title">You have a new challenge!</h1>
+  <p id="score"></p>
+  <a class="button" id="open" hidden>Open Game</a>
+  <a class="button second" id="store" href="https://play.google.com/store/apps/details?id=com.gamebee.worldsports">Get it on Google Play</a>
+  <script>
+    var query = new URLSearchParams(location.search);
+    var values = [];
+    query.forEach(function (value, key) {
+      // Skips utm_* and long tracking values that chat apps add, such as fbclid.
+      if (/^[a-z]{1,10}$/.test(key) && value.length <= 40)
+        values.push(key + '=' + encodeURIComponent(value));
+    });
+    var data = values.join('&');
+
+    var name = (query.get('n') || '').slice(0, 40);
+    var score = query.get('s') || '';
+    if (name) document.getElementById('title').textContent = name + ' challenged you!';
+    if (/^\d+(\.\d+)?$/.test(score)) document.getElementById('score').textContent = 'Can you beat ' + score + '?';
+
+    // The game reads the referrer on its first launch.
+    var store = 'https://play.google.com/store/apps/details?id=com.gamebee.worldsports' +
+      (data ? '&referrer=' + encodeURIComponent('utm_source=challenge&utm_medium=share&' + data) : '');
+    document.getElementById('store').href = store;
+
+    // Coming back to this page must not leave it again.
+    var visit = performance.getEntriesByType('navigation')[0];
+    var firstVisit = !visit || visit.type !== 'back_forward';
+
+    if (/Android/i.test(navigator.userAgent)) {
+      // Chrome goes to the fallback address when the game is missing. Facebook's browser ignores it,
+      // so the Google Play button is a normal link.
+      var open = 'intent://sajan-gb.github.io/olympics/challenge' + (data ? '?' + data : '') +
+        '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE' +
+        ';package=com.gamebee.worldsports;S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+      document.getElementById('open').href = open;
+      document.getElementById('open').hidden = false;
+      if (firstVisit) location.href = open;
+    } else if (firstVisit) {
+      location.replace(store); // Only Android can open the game.
+    }
+  </script>
 </body>
 </html>
