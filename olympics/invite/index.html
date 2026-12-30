@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Come and play with me!</title>
+  <meta name="description" content="Join me in World Sports Championship.">
+  <!-- The preview that Messenger, Facebook and other chat apps show. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="World Sports Championship">
+  <meta property="og:title" content="Come and play with me!">
+  <meta property="og:description" content="Join me in World Sports Championship.">
+  <meta property="og:image" content="https://sajan-gb.github.io/olympics/challenge/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box; padding: 24px; font: 18px sans-serif; text-align: center; background: #0f2157; color: #fff; }
+    h1 { margin: 0 0 8px; font-size: 28px; overflow-wrap: anywhere; }
+    p { margin: 0 0 24px; }
+    .button { display: block; width: 100%; max-width: 340px; box-sizing: border-box; margin: 8px 0; padding: 18px; border-radius: 10px; font-weight: bold; text-decoration: none; background: #ffc928; color: #0f2157; }
+    .button[hidden] { display: none; }
+    .second { background: #fff; }
+  </style>
+</head>
+<body>
+  <!-- Opens the game from Messenger's and Facebook's browsers. Baseball still uses /share.js. -->
+  <h1 id="title">You are invited to play!</h1>
+  <p>Join your friend in World Sports Championship.</p>
+  <a class="button" id="open" hidden>Open Game</a>
+  <a class="button second" id="store" href="https://play.google.com/store/apps/details?id=com.gamebee.worldsports">Get it on Google Play</a>
+  <script>
+    var query = new URLSearchParams(location.search);
+    var values = [];
+    query.forEach(function (value, key) {
+      // Skips utm_* and long tracking values that chat apps add, such as fbclid.
+      if (/^[a-z]{1,10}$/.test(key) && value.length <= 40)
+        values.push(key + '=' + encodeURIComponent(value));
+    });
+    var data = values.join('&');
+
+    var name = (query.get('n') || '').slice(0, 40);
+    if (name) document.getElementById('title').textContent = name + ' invited you to play!';
+
+    // The game reads the referrer on its first launch. The route tells it apart from a challenge.
+    var store = 'https://play.google.com/store/apps/details?id=com.gamebee.worldsports' +
+      '&referrer=' + encodeURIComponent('utm_source=invite&utm_medium=share&route=invite' + (data ? '&' + data : ''));
+    document.getElementById('store').href = store;
+
+    // Coming back to this page must not leave it again.
+    var visit = performance.getEntriesByType('navigation')[0];
+    var firstVisit = !visit || visit.type !== 'back_forward';
+
+    if (/Android/i.test(navigator.userAgent)) {
+      // Chrome goes to the fallback address when the game is missing. Facebook's browser ignores it,
+      // so the Google Play button is a normal link.
+      var open = 'intent://sajan-gb.github.io/olympics/invite' + (data ? '?' + data : '') +
+        '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE' +
+        ';package=com.gamebee.worldsports;S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+      document.getElementById('open').href = open;
+      document.getElementById('open').hidden = false;
+      if (firstVisit) location.href = open;
+    } else if (firstVisit) {
+      location.replace(store); // Only Android can open the game.
+    }
+  </script>
+</body>
+</html>
